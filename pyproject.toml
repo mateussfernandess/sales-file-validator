@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sales-file-validator"
+version = "0.1.0"
+description = "Validador de arquivos de vendas (CSV/XLSX) com regras configuráveis em YAML."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mateus Fernandes" }]
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+ui = ["streamlit>=1.50"]
+
+[project.scripts]
+sales-validate = "sales_validator.cli:main"
+sales-generate = "sales_validator.generator:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

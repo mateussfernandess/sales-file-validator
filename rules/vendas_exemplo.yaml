@@ -1,0 +1,104 @@
+# Regras de exemplo — genéricas e inventadas, apenas para demonstração.
+name: vendas-exemplo
+
+read:
+  sep: ";"          # CSV no padrão brasileiro
+  decimal: ","
+  encoding: utf-8
+
+allow_extra_columns: true
+
+columns:
+  pedido_id:
+    type: string
+    required: true
+    regex: '^PED-\d{6}$'
+  item:
+    type: integer
+    required: true
+    min: 1
+  data_venda:
+    type: date
+    format: '%d/%m/%Y'
+    required: true
+    not_future: true
+  data_entrega:
+    type: date
+    format: '%d/%m/%Y'
+  cliente_id:
+    type: string
+    required: true
+    regex: '^CLI-\d{5}$'
+  vendedor_id:
+    type: string
+    regex: '^V\d{3}$'
+    severity: warning
+  canal:
+    type: string
+    required: true
+    allowed: [loja_fisica, ecommerce, marketplace, televendas]
+  regiao:
+    type: string
+    allowed: [Norte, Nordeste, Centro-Oeste, Sudeste, Sul]
+  sku:
+    type: string
+    required: true
+    regex: '^SKU-[A-Z]{3}-\d{4}$'
+  categoria:
+    type: string
+    allowed: [Papelaria, Utilidades, Eletronicos, Brinquedos, Esporte]
+    severity: warning
+  quantidade:
+    type: integer
+    required: true
+    min: 1
+    max: 500
+    severities:
+      max: warning   # quantidade alta é suspeita, mas não impede o processamento
+  preco_unitario:
+    type: number
+    required: true
+    min: 0.01
+    max: 20000
+  desconto:
+    type: number
+    required: true
+    min: 0
+  total:
+    type: number
+    required: true
+    min: 0
+  status:
+    type: string
+    required: true
+    allowed: [pendente, faturado, enviado, entregue, cancelado]
+  email_contato:
+    type: string
+    regex: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    severity: warning
+
+rules:
+  - id: chave_pedido_item_unica
+    type: unique
+    columns: [pedido_id, item]
+
+  - id: linha_duplicada
+    type: duplicate_rows
+    severity: warning
+
+  - id: total_confere
+    type: formula
+    target: total
+    expression: quantidade * preco_unitario - desconto
+    tolerance: 0.01
+
+  - id: entrega_apos_venda
+    type: compare
+    left: data_entrega
+    op: ">="
+    right: data_venda
+
+  - id: entrega_obrigatoria_se_entregue
+    type: required_if
+    when: {column: status, in: [entregue]}
+    then: [data_entrega]

@@ -1,0 +1,50 @@
+[
+  {
+    "line": 6,
+    "kind": "missing_required"
+  },
+  {
+    "line": 21,
+    "kind": "invalid_date"
+  },
+  {
+    "line": 38,
+    "kind": "future_date"
+  },
+  {
+    "line": 43,
+    "kind": "invalid_domain"
+  },
+  {
+    "line": 47,
+    "kind": "non_numeric"
+  },
+  {
+    "line": 55,
+    "kind": "out_of_range"
+  },
+  {
+    "line": 78,
+    "kind": "total_mismatch"
+  },
+  {
+    "line": 82,
+    "kind": "duplicate_key"
+  },
+  {
+    "line": 103,
+    "kind": "bad_format"
+  },
+  {
+    "line": 152,
+    "kind": "delivery_before_sale"
+  },
+  {
+    "line": 184,
+    "kind": "missing_delivery"
+  },
+  {
+    "line": 194,
+    "kind": "duplicate_row"
+  }
+]

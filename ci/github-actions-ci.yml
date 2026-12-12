@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Validar arquivo limpo (deve passar)
+        run: |
+          sales-generate -n 300 -e 0 -o limpo.csv
+          sales-validate limpo.csv --rules rules/vendas_exemplo.yaml
+      - name: Validar arquivo com erros (deve falhar com exit 1)
+        run: |
+          sales-generate -n 300 -e 0.05 -o sujo.csv
+          set +e; sales-validate sujo.csv --rules rules/vendas_exemplo.yaml -q; code=$?; set -e
+          test "$code" -eq 1
