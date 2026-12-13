@@ -1,10 +1,26 @@
-# 🧾 sales-file-validator
+# 🧾 Sales File Validator — o arquivo de vendas passa pela porta antes de virar número
 
-> Validador de arquivos de vendas (**CSV/XLSX**) com **regras configuráveis em YAML**, relatórios em console, HTML, XLSX e JSON, e *exit code* pronto para CI.
+Quem trabalha com operação comercial conhece a cena. O arquivo de vendas do mês chega (do ERP, do e-commerce, de uma planilha preenchida à mão), entra no pipeline e alimenta o painel de meta, o forecast e a comissão. Três dias depois alguém descobre que um total não fechava, que uma data era `2026-13-01` ou que o mesmo pedido entrou duas vezes. A correção sai cara porque o número já foi apresentado.
 
-Arquivos de vendas chegam de vários lugares (ERP, e-commerce, planilhas manuais) e quase sempre trazem surpresas: datas inválidas, totais que não fecham, chaves duplicadas, códigos fora do padrão. Este projeto barra esses problemas **antes** que eles entrem no pipeline de dados, e diz exatamente **qual linha, qual coluna e por quê**.
+Este projeto é o porteiro dessa carga: valida **CSV/XLSX** contra **regras escritas em YAML** e responde, para cada problema, **qual linha, qual coluna, qual regra e por quê**. O resultado sai num relatório que dá para devolver a quem gerou o arquivo e num *exit code* que um CI ou orquestrador usa para barrar a carga.
 
-Tudo aqui é **sintético**: os dados vêm de um gerador incluído no projeto, que injeta erros de propósito, e as regras de exemplo são genéricas e inventadas.
+![Relatório HTML de validação de um arquivo de vendas sintético: 200 linhas, 11 erros e 2 avisos, com linha, coluna, regra e mensagem de cada problema](docs/relatorio-html.png)
+
+<sub>Recorte do relatório HTML de exemplo ([`examples/relatorio_exemplo.html`](examples/relatorio_exemplo.html)), gerado a partir de um arquivo **100% sintético** com erros injetados de propósito. O relatório completo também lista as linhas problemáticas com as células destacadas.</sub>
+
+E o mesmo resultado na versão que vai de volta para quem gerou o arquivo: o XLSX marcado ([`examples/relatorio_exemplo.xlsx`](examples/relatorio_exemplo.xlsx)), aberto no Excel, com a coluna `_status`, a linha pintada e a célula culpada destacada e comentada.
+
+![Relatório XLSX aberto no Excel: aba Dados com as linhas de erro pintadas de vermelho e as células com problema destacadas (data vazia, 2026-13-01, data futura, LOJA_FISICA, N/A)](docs/relatorio-xlsx.png)
+
+### 🧭 Decisões de arquitetura
+
+- **Regras em YAML, não em código.** Quem conhece a regra de negócio lê o arquivo de regras e propõe mudança num PR, sem tocar no motor.
+- **Ler como texto, tipar depois.** O arquivo entra sem conversão automática de tipos, e cada coluna é convertida segundo a regra. Assim nada é "consertado" em silêncio na leitura, e uma célula ruim gera **um** problema, sem cascata de falsos positivos nas regras seguintes.
+- **Erro não é aviso.** Nem todo desvio deve travar a carga: quantidade 9999 pode ser um pedido grande de verdade. A severidade é por regra, e `--fail-on` decide o que reprova.
+- **Feito para entrar num pipeline.** CLI com exit code `0/1/2`, relatório JSON para máquinas e HTML/XLSX para pessoas.
+- **Testado contra o próprio gerador de erros.** Os testes injetam 13 tipos de erro e exigem **100% de detecção e nenhum falso positivo**, em CSV e em XLSX.
+
+Tudo aqui é **sintético**: os dados vêm de um gerador incluído no projeto, e as regras de exemplo são genéricas e inventadas.
 
 ---
 
@@ -220,6 +236,7 @@ sales-file-validator/
 ├── rules/
 │   └── vendas_exemplo.yaml
 ├── examples/            # CSV sintético, manifesto de erros e relatórios gerados
+├── docs/                # screenshots dos relatórios (HTML e XLSX) usadas no README
 ├── app/
 │   └── streamlit_app.py # UI opcional
 ├── tests/               # pytest (regras, motor, gerador, CLI, relatórios)
