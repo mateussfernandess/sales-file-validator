@@ -6,7 +6,11 @@ Este projeto é o porteiro dessa carga: valida **CSV/XLSX** contra **regras escr
 
 ![Relatório HTML de validação de um arquivo de vendas sintético: 200 linhas, 11 erros e 2 avisos, com linha, coluna, regra e mensagem de cada problema](docs/relatorio-html.png)
 
-<sub>Recorte do relatório HTML de exemplo ([`examples/relatorio_exemplo.html`](examples/relatorio_exemplo.html)), gerado a partir de um arquivo **100% sintético** com erros injetados de propósito. O relatório completo também lista as linhas problemáticas com as células destacadas, e a versão XLSX ([`examples/relatorio_exemplo.xlsx`](examples/relatorio_exemplo.xlsx)) traz as células pintadas e comentadas.</sub>
+<sub>Recorte do relatório HTML de exemplo ([`examples/relatorio_exemplo.html`](examples/relatorio_exemplo.html)), gerado a partir de um arquivo **100% sintético** com erros injetados de propósito. O relatório completo também lista as linhas problemáticas com as células destacadas.</sub>
+
+E o mesmo resultado na versão que vai de volta para quem gerou o arquivo: o XLSX marcado ([`examples/relatorio_exemplo.xlsx`](examples/relatorio_exemplo.xlsx)), aberto no Excel, com a coluna `_status`, a linha pintada e a célula culpada destacada e comentada.
+
+![Relatório XLSX aberto no Excel: aba Dados com as linhas de erro pintadas de vermelho e as células com problema destacadas (data vazia, 2026-13-01, data futura, LOJA_FISICA, N/A)](docs/relatorio-xlsx.png)
 
 ### 🧭 Decisões de arquitetura
 
@@ -232,7 +236,7 @@ sales-file-validator/
 ├── rules/
 │   └── vendas_exemplo.yaml
 ├── examples/            # CSV sintético, manifesto de erros e relatórios gerados
-├── docs/                # screenshot do relatório usada no README
+├── docs/                # screenshots dos relatórios (HTML e XLSX) usadas no README
 ├── app/
 │   └── streamlit_app.py # UI opcional
 ├── tests/               # pytest (regras, motor, gerador, CLI, relatórios)
